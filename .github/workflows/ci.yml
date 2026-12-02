@@ -35,7 +35,7 @@ jobs:
       NODE_ENV: test
       # Payment provider must be in sandbox/test mode; never put live keys here.
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # ---- Node.js (auto-detected) ----
       - name: Setup Node
