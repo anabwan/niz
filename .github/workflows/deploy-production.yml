@@ -1,0 +1,40 @@
+name: Deploy production
+
+# Manual only. The "production" environment must be configured in GitHub with Required reviewers
+# (Settings -> Environments -> production) so a human approves every deploy.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Tag to deploy (for example v1.0.0)
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+
+      - name: Pre-deploy backup reminder
+        run: echo "Confirm a fresh DB snapshot exists before continuing."
+
+      # TODO: replace with the real deployment for this project (SSH, container registry, cloud CLI, PaaS).
+      - name: Deploy
+        run: echo "Deploy ${{ inputs.ref }} here"
+
+      - name: Post-deploy smoke test
+        env:
+          PROD_URL: ${{ vars.PRODUCTION_URL }}
+        run: |
+          curl --fail --silent --show-error --max-time 15 "$PROD_URL/health"
+          curl --fail --silent --show-error --max-time 15 -o /dev/null "$PROD_URL/"
